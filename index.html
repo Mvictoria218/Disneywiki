@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+  <meta charset="UTF-8">
+  <title>Personagens Disney</title>
+  <link rel="stylesheet" href="../static/styles/style.css">
+</head>
+<body>
+    <img class="logo" src="../static/assets/logo.svg" alt="">
+
+  <div id="search-container">
+    <input type="text" id="searchInput" placeholder="Digite o nome do personagem...">
+    <button id="searchButton">Buscar</button>
+  </div>
+
+  <div class="cards-box"></div>
+  <div id="characters"></div>
+
+  <script>
+    document.addEventListener("DOMContentLoaded", () => {
+  const container = document.getElementById("characters");
+  const searchInput = document.getElementById("searchInput");
+  const searchButton = document.getElementById("searchButton");
+
+  // Função para renderizar os cards
+  function renderCharacters(personagens) {
+    container.innerHTML = ""; // limpa antes de renderizar
+    if (personagens.length === 0) {
+      container.innerHTML = "<p>Nenhum personagem encontrado 😢</p>";
+      return;
+    }
+
+    personagens.forEach(p => {
+  const card = document.createElement("div");
+  card.classList.add("card");
+
+  card.innerHTML = `
+    <img src="${p.imageUrl}" alt="${p.name}">
+    <h3>${p.name}</h3>
+    <p><strong>Filmes:</strong> ${p.films && p.films.length > 0 ? p.films.join(", ") : "Nenhum"}</p>
+    <p><strong>Séries:</strong> ${p.tvShows && p.tvShows.length > 0 ? p.tvShows.join(", ") : "Nenhuma"}</p>
+    <p><strong>Video Games:</strong> ${p.videoGames && p.videoGames.length > 0 ? p.videoGames.join(", ") : "Nenhum"}</p>
+  `;
+
+  container.appendChild(card);
+});
+
+  }
+
+  // Função para buscar personagens na API
+  function fetchCharacters(query = "") {
+    let url = "https://api.disneyapi.dev/character";
+    if (query) {
+      url += `?name=${encodeURIComponent(query)}`;
+    }
+
+    fetch(url)
+      .then(response => response.json())
+      .then(data => {
+        const personagens = data.data || [];
+        renderCharacters(personagens);
+      })
+      .catch(error => {
+        container.innerHTML = "<p>Erro ao carregar personagens 😢</p>";
+        console.error(error);
+      });
+  }
+
+  // Buscar ao clicar no botão
+  searchButton.addEventListener("click", () => {
+    const query = searchInput.value.trim();
+    fetchCharacters(query);
+  });
+
+  // Buscar ao apertar Enter
+  searchInput.addEventListener("keypress", (e) => {
+    if (e.key === "Enter") {
+      fetchCharacters(searchInput.value.trim());
+    }
+  });
+
+  // Carregar primeiros personagens
+  fetchCharacters();
+});
+
+  </script>
+</body>
+</html>
